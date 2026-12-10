@@ -8,7 +8,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 const SUPABASE_URL = "https://ezbzplkujtceqechvuxn.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QneGuL8rcT2fliTatxRJew_TWG9wbGN";
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "https://findit-ai-azure.vercel.app";
 
 const supabase = createClient(
   SUPABASE_URL,
