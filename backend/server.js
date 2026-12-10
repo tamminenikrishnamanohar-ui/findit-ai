@@ -4,19 +4,27 @@ import matchesRouter from "./api/matches.js";
 
 const app = express();
 
-const PORT = process.env.PORT || 3000;
-
-// Middleware: allows our server to read JSON requests
 app.use(express.json());
+
 app.use(
   cors({
-    origin: "http://127.0.0.1:8080",
+    origin: (origin, callback) => {
+      const allowedOrigins = [
+        "http://127.0.0.1:8080",
+        process.env.FRONTEND_URL,
+      ].filter(Boolean);
+
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
     methods: ["GET", "OPTIONS"],
     allowedHeaders: ["Authorization", "Content-Type"],
   })
 );
 
-// Health check endpoint
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "healthy",
@@ -24,10 +32,14 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Item matching API
 app.use("/api/matches", matchesRouter);
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`FindIt AI server running on port ${PORT}`);
-});
+export default app;
+
+if (process.env.VERCEL !== "1") {
+  const PORT = process.env.PORT || 3000;
+
+  app.listen(PORT, () => {
+    console.log(`FindIt AI server running on port ${PORT}`);
+  });
+}
